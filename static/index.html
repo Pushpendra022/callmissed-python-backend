@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CallMissed API Wrapper Playground</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-square-poll-vertical neon-text"></i>
+                <h1>CallMissed <span class="gradient-text">Wrapper Portal</span></h1>
+            </div>
+            <div class="status-indicator">
+                <span class="pulse-dot"></span>
+                <span>API Status: Online</span>
+            </div>
+        </header>
+
+        <!-- Tabs Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="chat-tab">
+                <i class="fa-solid fa-comments"></i> Chat Playground (SSE)
+            </button>
+            <button class="tab-btn" data-tab="image-tab">
+                <i class="fa-solid fa-image"></i> Image Generator
+            </button>
+            <button class="tab-btn" data-tab="vision-tab">
+                <i class="fa-solid fa-eye"></i> Vision Analyst
+            </button>
+        </div>
+
+        <!-- Tab Contents -->
+        <main class="tab-content">
+            
+            <!-- Chat Tab -->
+            <section id="chat-tab" class="tab-panel active">
+                <div class="panel-layout">
+                    <div class="chat-main card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-robot neon-text"></i> AI Assistant (kimi-k2.7-code)</h3>
+                            <button id="clear-chat" class="btn btn-outline btn-sm">Clear Chat</button>
+                        </div>
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="message system-msg">
+                                <div class="avatar"><i class="fa-solid fa-terminal"></i></div>
+                                <div class="msg-content">Welcome to the kimi-k2.7-code chat interface. Start typing below to begin a conversation. The backend uses Server-Sent Events (SSE) for streaming text.</div>
+                            </div>
+                        </div>
+                        <form id="chat-form" class="chat-input-area">
+                            <input type="text" id="chat-input" placeholder="Ask anything, write code..." autocomplete="off" required>
+                            <button type="submit" id="chat-submit" class="btn btn-primary">
+                                <span>Send</span> <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="chat-sidebar card">
+                        <h4>Endpoint Configuration</h4>
+                        <div class="config-group">
+                            <label>Model</label>
+                            <div class="config-value"><code class="neon-text">kimi-k2.7-code</code></div>
+                        </div>
+                        <div class="config-group">
+                            <label>Method</label>
+                            <div class="config-value"><code>POST /chat</code></div>
+                        </div>
+                        <div class="config-group">
+                            <label class="switch-label">
+                                <span>Enable SSE Streaming</span>
+                                <input type="checkbox" id="stream-toggle" checked>
+                            </label>
+                        </div>
+                        
+                        <div class="info-note mt-auto">
+                            <h5>Streaming Architecture</h5>
+                            <p>FastAPI uses <code>StreamingResponse</code> to stream token completions word-by-word into the browser utilizing browser <code>EventSource</code> protocol emulation.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Image Generation Tab -->
+            <section id="image-tab" class="tab-panel">
+                <div class="panel-layout">
+                    <div class="image-creator card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-wand-magic-sparkles neon-text"></i> Create Creative Visuals</h3>
+                        </div>
+                        
+                        <form id="image-form" class="image-input-form">
+                            <div class="form-group">
+                                <label for="image-prompt">Describe the image you want to generate</label>
+                                <textarea id="image-prompt" placeholder="A futuristic cyberpunk skyline at sunset with holographic billboards, hyperrealistic, 8k resolution..." rows="3" required></textarea>
+                            </div>
+                            
+                            <div class="settings-row">
+                                <div class="form-group flex-1">
+                                    <label for="img-response-format">Output Format</label>
+                                    <select id="img-response-format">
+                                        <option value="url">Server Saved URL (Static)</option>
+                                        <option value="b64_json">Base64 JSON String</option>
+                                    </select>
+                                </div>
+                                <button type="submit" id="image-submit" class="btn btn-primary align-self-end">
+                                    Generate Image <i class="fa-solid fa-arrows-spin spinner icon-btn"></i>
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="image-result-area">
+                            <div class="image-placeholder" id="image-result-placeholder">
+                                <i class="fa-regular fa-image fa-3x"></i>
+                                <p>Generated image will appear here</p>
+                            </div>
+                            <div class="image-loader hidden" id="image-loader">
+                                <div class="spinner-ring"></div>
+                                <p>Inference in progress using <code>flux-2-klein-9b</code>...</p>
+                            </div>
+                            <div class="image-container hidden" id="image-container">
+                                <img id="generated-img" src="" alt="Generated image">
+                                <div class="image-overlay">
+                                    <a id="download-btn" href="#" download="generated.png" class="btn btn-sm btn-primary">
+                                        <i class="fa-solid fa-download"></i> Save Image
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="image-sidebar card">
+                        <h4>Model Configuration</h4>
+                        <div class="config-group">
+                            <label>Model</label>
+                            <div class="config-value"><code class="neon-text">flux-2-klein-9b</code></div>
+                        </div>
+                        <div class="config-group">
+                            <label>Method</label>
+                            <div class="config-value"><code>POST /image</code></div>
+                        </div>
+                        <div class="info-note">
+                            <h5>Generation Process</h5>
+                            <p>Generates images from textual prompts. When requesting URL output, the server downloads the generated content locally to <code>static/media/</code> to ensure visual persistence.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Vision Tab -->
+            <section id="vision-tab" class="tab-panel">
+                <div class="panel-layout">
+                    <div class="vision-workspace card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-magnifying-glass-chart neon-text"></i> Analyze Images</h3>
+                        </div>
+
+                        <div class="vision-form-container">
+                            <div class="drop-zone" id="drop-zone">
+                                <span class="drop-zone__prompt">Drag & drop image file here or click to browse</span>
+                                <input type="file" name="image" id="vision-file" class="drop-zone__input" accept="image/*">
+                            </div>
+                            <div class="image-preview-wrapper hidden" id="image-preview-wrapper">
+                                <img id="vision-preview" src="" alt="Vision Upload Preview">
+                                <button id="remove-upload" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Remove</button>
+                            </div>
+
+                            <form id="vision-form" class="mt-4">
+                                <div class="form-group">
+                                    <label for="vision-question">What do you want to ask about this image?</label>
+                                    <input type="text" id="vision-question" placeholder="Describe this image, analyze chart, locate details..." required>
+                                </div>
+                                <div class="vision-buttons">
+                                    <select id="vision-upload-mode" class="select-sm mr-2">
+                                        <option value="multipart">Multipart Form-Data</option>
+                                        <option value="json">Base64 JSON</option>
+                                    </select>
+                                    <button type="submit" id="vision-submit" class="btn btn-primary">
+                                        Analyze Image <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="vision-result-box mt-4 hidden" id="vision-result-box">
+                            <h4>Analysis Result</h4>
+                            <div class="vision-loader hidden" id="vision-loader">
+                                <div class="dots-loader"><span></span><span></span><span></span></div>
+                            </div>
+                            <div class="vision-text-result" id="vision-text-result"></div>
+                        </div>
+                    </div>
+
+                    <div class="vision-sidebar card">
+                        <h4>Vision Configuration</h4>
+                        <div class="config-group">
+                            <label>Model</label>
+                            <div class="config-value"><code class="neon-text">kimi-k2.7-code</code></div>
+                        </div>
+                        <div class="config-group">
+                            <label>Method</label>
+                            <div class="config-value"><code>POST /vision</code></div>
+                        </div>
+                        <div class="info-note">
+                            <h5>Vision Capabilities</h5>
+                            <p>Enables questioning visual elements. The wrapper dynamically parses binary uploads as form-data or accepts raw base64 JSON directly on a unified endpoint route.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Debug / Console Logs -->
+        <footer class="console-card card">
+            <div class="console-header">
+                <h4><i class="fa-solid fa-terminal neon-text"></i> Network Console Logs</h4>
+                <button id="clear-console" class="btn btn-outline btn-xs">Clear Console</button>
+            </div>
+            <div class="console-logs" id="console-logs">
+                <div class="log-line text-muted">Console initialized. Ready for API requests...</div>
+            </div>
+        </footer>
+    </div>
+    <!-- Custom Scripts -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
